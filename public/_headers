@@ -1,8 +1,10 @@
 # Cloudflare Workers static assets: response headers for the public edition.
-# Inline style attributes carry the data-driven colours and sizes, hence style-src 'unsafe-inline'; scripts are
+# Inline style attributes carry the data-driven colours and sizes, hence 'unsafe-inline' in style-src
+# (browsers without style-src-elem would otherwise blank every chart); style-src-elem 'self' still refuses <style>
+# elements where supported. Scripts are
 # same-origin modules only, plus Cloudflare's own Web Analytics beacon.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()

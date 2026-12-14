@@ -51,7 +51,10 @@ def log_odds_z(
     return out
 
 
-def mattr(words: Sequence[str], window: int = 250, step: int = 25) -> float | None:
+MATTR_WINDOW, MATTR_STEP = 250, 25  # words per stretch, and how far apart stretches start
+
+
+def mattr(words: Sequence[str], window: int = MATTR_WINDOW, step: int = MATTR_STEP) -> float | None:
     """Moving-average type-token ratio (Covington & McFall 2010): the share of distinct words in each `window`-word
     stretch, averaged over stretches starting every `step` words. None when there are fewer words than a window."""
     if len(words) < window:

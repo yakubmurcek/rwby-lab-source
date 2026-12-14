@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Word timestamps for every episode with faster-whisper on CPU (free fallback to soniox_batch.py).
+"""Word timestamps for every episode with faster-whisper on CPU (how the shipped timestamps were made).
 Usage: whisper_batch.py AUDIO_DIR OUT_DIR [model]   (skips finished episodes; safe to rerun)"""
 
 import json

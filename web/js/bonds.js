@@ -33,7 +33,7 @@ const findPair = (a, b) => app.bonds.pairs.find((p) => p.a === a && p.b === b);
 export function initBonds() {
   const { bonds } = app;
   $("#bondsSub").textContent =
-    `${nf(bonds.exchanges)} exchanges: one character speaking right after another in the same scene. Tap a name to see their partners, a line or a pair to see how the bond moved across volumes.`;
+    `${nf(bonds.exchanges)} exchanges, where one character talks and another answers right after, in the same scene. Tap a name to see who they talk to, or a line or pair to see how that bond changed over the volumes.`;
   $("#bVols").insertAdjacentHTML(
     "beforeend",
     `<button data-v="0" class="on" aria-pressed="true">All</button>` +
@@ -113,13 +113,13 @@ function renderBoard() {
     .slice(0, 20);
   $("#boardH").innerHTML =
     state.lens === "lift"
-      ? `Tightest pairs <em>exchanges ÷ what line counts predict, ${app.bonds.lift_n}+ exchanges</em>`
+      ? `Closer than chance <em>how many times more often than chance, pairs with ${app.bonds.lift_n}+ exchanges</em>`
       : `Most exchanges${state.volume ? ` <em>in Volume ${state.volume}</em>` : ""}`;
   $("#board").innerHTML = list
     .map((p) => {
       const most = maxOf(p.vols);
       return `<li data-a="${esc(p.a)}" data-b="${esc(p.b)}" tabindex="0"><div><div class="nm">${nameTag(p.a)} × ${nameTag(p.b)}</div>
-      <div class="mini" data-tip="Exchanges per volume, V1–V9">${p.vols.map((n) => `<i style="height:${(100 * n) / most}%"></i>`).join("")}</div></div><small>${pairValueText(p)}</small></li>`;
+      <div class="mini" data-tip="Exchanges per volume, V1–V9">${p.vols.map((n) => `<i style="height:${(100 * n) / most}%" data-value="${n}"></i>`).join("")}</div></div><small>${pairValueText(p)}</small></li>`;
     })
     .join("");
 }
@@ -192,7 +192,7 @@ function drawWeb() {
   $("#web").innerHTML = lines.join("") + nodes.join("");
   $("#webHint").textContent =
     lens === "lift"
-      ? `Line thickness = affinity: how many times more often two characters exchange lines than their line counts alone predict (pairs with ${bonds.lift_n}+ exchanges and ${bonds.lift_exp}+ expected). Circle size = lines spoken.`
+      ? `Thicker line = the two answer each other more often than chance would predict from how much each of them talks (pairs with ${bonds.lift_n}+ exchanges and ${bonds.lift_exp}+ expected). Circle size = lines spoken.`
       : `Line thickness = exchanges${volume ? ` in Volume ${volume}` : ""}. Circle size = lines spoken.`;
 }
 
@@ -215,7 +215,7 @@ function renderDetail() {
     })
     .join("");
   $("#bDetail").innerHTML =
-    `<div class="pair"><h3 class="who" style="--c:${color(focus)}">${esc(shortName(focus))}: ${lens === "lift" ? "tightest partners" : "talks most with"}${volume ? ` <small>in Volume ${volume}</small>` : ""}</h3>
+    `<div class="pair"><h3 class="who" style="--c:${color(focus)}">${esc(shortName(focus))}: ${lens === "lift" ? "closer than chance with" : "talks most with"}${volume ? ` <small>in Volume ${volume}</small>` : ""}</h3>
     <div class="people">${rows}</div>
     <p class="hint">Tap a partner to see how their bond moved.</p></div><div id="pairBox"></div>`;
   if (state.pair && (state.pair.a === focus || state.pair.b === focus)) renderPair(false);
@@ -233,14 +233,14 @@ function renderPair(scroll) {
   const peak = p.vols.indexOf(Math.max(...p.vols)) + 1;
   const ratio =
     p.lift >= 1
-      ? `<b>${p.lift.toFixed(1)}×</b> what their line counts predict (${p.exp})`
-      : `fewer than their line counts predict (${p.exp})`;
+      ? `<b>${p.lift.toFixed(1)}×</b> as many as chance predicts (${p.exp})`
+      : `fewer than chance predicts (${p.exp})`;
   const example = (x) => `<div class="exch"><div class="bub">
         <p style="--c:${color(x.a[0])}">${nameTag(x.a[0])}${esc(x.a[1])}</p><p style="--c:${color(x.b[0])}">${nameTag(x.b[0])}${esc(x.b[1])}</p>
         <small>${esc(episodeLabel(x.v, x.e))}</small></div>${playButton({ ep: `${x.v}-${x.e}`, i: x.i, t: x.t, tint: color(x.a[0]) })}</div>`;
   box.innerHTML = `<div class="pair"><h3>${nameTag(p.a)}<span class="x">×</span>${nameTag(p.b)}</h3>
     <p class="hint"><b>${nf(p.n)}</b> exchanges, ${ratio}. Peak: <b>Volume ${peak}</b>.</p>
-    <div class="arc" style="--ca:${color(p.a)};--cb:${color(p.b)}" role="img" aria-label="Bars: their exchanges per volume">${p.vols.map((n, i) => `<div style="height:${Math.max(2, (100 * n) / most)}%" data-tip="Volume ${i + 1}: ${n} exchanges">${n ? `<i>${n}</i>` : ""}</div>`).join("")}</div>
+    <div class="arc" style="--ca:${color(p.a)};--cb:${color(p.b)}" role="img" aria-label="Bars: their exchanges per volume">${p.vols.map((n, i) => `<div style="height:${Math.max(2, (100 * n) / most)}%" data-value="${n}" data-tip="Volume ${i + 1}: ${n} exchanges">${n ? `<i>${n}</i>` : ""}</div>`).join("")}</div>
     <div class="volx">${p.vols.map((_, i) => `<span>V${i + 1}</span>`).join("")}</div>
     ${p.ex.length ? `<div class="ex">${p.ex.map(example).join("")}</div>` : ""}</div>`;
   if (scroll) box.scrollIntoView({ behavior: "smooth", block: "start" });

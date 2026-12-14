@@ -11,6 +11,7 @@ RWBY_CLIPS (the clip cache).
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -31,6 +32,7 @@ LEAD_IN_SECONDS = 2  # start a little before the line
 EDITION = b'{"clips": true, "search": true}'
 ENCODE_SLOTS = threading.Semaphore(2)  # at most two ffmpeg encodes at once
 MAX_START_SECONDS = 2 * 3600  # longer than any episode; refuses absurd start times
+ENCODE_TIMEOUT_SECONDS = 120  # a 16 s clip takes a few seconds; a hung ffmpeg must not hold a slot for good
 MIN_CLIP_BYTES = 10_000  # ffmpeg exits 0 with a ~300-byte empty MP4 when the start is past the end
 _clip_locks: dict[str, threading.Lock] = {}
 _clip_locks_guard = threading.Lock()
@@ -43,6 +45,20 @@ def find_episodes(folder: Path) -> dict[str, str]:
         if m := re.search(r"S(\d+)E(\d+)", f.name):
             episodes[f"{int(m.group(1))}-{int(m.group(2))}"] = str(f)
     return episodes
+
+
+def line_times(path: Path) -> dict[str, set[int]]:
+    """The whole seconds at which a timed line starts, per "volume-episode", from the full script web/data/lines.json.
+
+    The page asks for a clip at a line's time rounded to whole seconds (JavaScript's Math.round); only those
+    moments may be encoded, so nobody can fill the cache by asking for every second of every episode.
+    """
+    rows = json.loads(path.read_text())["rows"] if path.exists() else []
+    times: dict[str, set[int]] = {}
+    for v, e, *_rest, t in rows:
+        if t is not None:
+            times.setdefault(f"{v}-{e}", set()).add(math.floor(t + 0.5))
+    return times
 
 
 def parse_range(header: str | None, size: int) -> tuple[int, int] | Literal[False] | None:
@@ -95,7 +111,10 @@ def encode_clip(source: str, start: int, out: Path) -> bool:
     ]
     # fmt: on
     try:
-        result = subprocess.run(command, check=False)
+        try:
+            result = subprocess.run(command, check=False, timeout=ENCODE_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:  # run() has already killed ffmpeg
+            return False
         if result.returncode or tmp.stat().st_size < MIN_CLIP_BYTES:
             return False
         tmp.chmod(0o644)  # mkstemp makes it owner-only
@@ -107,6 +126,7 @@ def encode_clip(source: str, start: int, out: Path) -> bool:
 
 class Handler(SimpleHTTPRequestHandler):
     episodes: ClassVar[dict[str, str]] = {}  # filled once by main()
+    times: ClassVar[dict[str, set[int]]] = {}  # the moments a clip may start at, filled once by main()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "web"), **kwargs)
@@ -135,11 +155,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def send_clip(self, query: dict[str, list[str]]) -> None:
         episode = query.get("ep", [""])[0]
-        start = parse_start(query.get("t", ["0"])[0])
+        raw = query.get("t", ["0"])[0]
+        start = parse_start(raw)
         if start is None:
             return self.send_error(HTTPStatus.BAD_REQUEST, "t must be a number of seconds within an episode")
         if episode not in self.episodes:
             return self.send_error(HTTPStatus.NOT_FOUND, "unknown episode")
+        if math.floor(float(raw) + 0.5) not in self.times.get(episode, ()):
+            return self.send_error(HTTPStatus.NOT_FOUND, "no line starts at that time")
         out = CACHE / f"{episode}_{start}.mp4"
         if not out.exists():  # checked again under the lock, so a cached clip never waits behind an encode
             with clip_lock(out.name), ENCODE_SLOTS:
@@ -178,6 +201,7 @@ class Handler(SimpleHTTPRequestHandler):
 def main() -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     Handler.episodes = find_episodes(Path(VIDEOS)) if VIDEOS else {}
+    Handler.times = line_times(ROOT / "web/data/lines.json")
     port = int(os.environ.get("PORT", "4870"))
     host = os.environ.get("HOST", "127.0.0.1")
     print(f"RWBY Lab on http://{host}:{port} ({len(Handler.episodes)} episodes)", flush=True)

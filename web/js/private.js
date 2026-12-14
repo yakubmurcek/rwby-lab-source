@@ -1,4 +1,4 @@
-import { $, $$, app, clock, color, episodeLabel, esc, getJSON, nf, playButton, shortName } from "./lib.js";
+import { $, $$, app, clock, color, episodeLabel, esc, getJSON, nf, playButton, shortName, shuffle } from "./lib.js";
 import { useFullScript } from "./quiz.js";
 
 /**
@@ -159,10 +159,7 @@ function search(reset) {
   const idle = !query && !who && !volume;
   const leads = lines.main.slice(0, 14);
   const list = idle
-    ? hits
-        .filter((r) => r[4].length > 50 && r[4].length < 140 && leads.includes(r[3]))
-        .sort(() => Math.random() - 0.5)
-        .slice(0, SAMPLE)
+    ? shuffle(hits.filter((r) => r[4].length > 50 && r[4].length < 140 && leads.includes(r[3]))).slice(0, SAMPLE)
     : hits;
   $("#count").textContent = idle
     ? `${SAMPLE} random lines. Type anything to search all ${nf(lines.rows.length)}.`

@@ -92,3 +92,13 @@ export function inkOn(hex) {
 
 /** Max that is never zero, for scaling bars. */
 export const maxOf = (values, floor = 1) => Math.max(floor, ...values);
+
+/** A uniformly shuffled copy (Fisher–Yates); sorting by a random comparator is biased. */
+export function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}

@@ -1,6 +1,12 @@
 """The build's helpers, on hand-made lines."""
 
-from pipeline.build import Corpus, Line, build_quiz, is_phrase, story_facts, truncate, volume_row
+from pathlib import Path
+
+from pipeline.build import main
+from pipeline.build.corpus import Corpus, Line
+from pipeline.build.quiz import build_quiz
+from pipeline.build.story import story_facts, volume_row
+from pipeline.build.voices import is_phrase, truncate
 
 
 def line(v: int, e: int, i: int, who: list[str], text: str) -> Line:
@@ -76,3 +82,13 @@ def test_quiz_is_half_team_rwby_and_only_short_single_speaker_lines():
     assert len(speakers) == 240
     assert speakers.count("Ruby Rose") == speakers.count("Jaune Arc") == 120
     assert all(not r[4].startswith("I-I") for r in quiz["rows"])
+
+
+def test_committed_data_is_what_the_pipeline_builds(tmp_path):
+    """The page data is exactly what the committed code makes from the committed lines: no hand edit, no stale build."""
+    main(tmp_path)
+    shipped = Path(__file__).resolve().parent.parent / "web/data"
+    for built in sorted(tmp_path.glob("*.json")):
+        assert built.read_bytes() == (shipped / built.name).read_bytes(), (
+            f"web/data/{built.name} is stale: npm run build-data"
+        )

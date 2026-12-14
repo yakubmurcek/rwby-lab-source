@@ -1,4 +1,18 @@
-import { $, $$, ARROW, app, color, episodeLabel, esc, nameTag, nf, playButton, shortName, store } from "./lib.js";
+import {
+  $,
+  $$,
+  ARROW,
+  app,
+  color,
+  episodeLabel,
+  esc,
+  nameTag,
+  nf,
+  playButton,
+  shortName,
+  shuffle,
+  store,
+} from "./lib.js";
 
 /** "Who said it?": a line, four names. The score and level are remembered on this device. */
 
@@ -6,7 +20,7 @@ const TEAM_RWBY = ["Ruby Rose", "Weiss Schnee", "Blake Belladonna", "Yang Xiao L
 const LEVELS = {
   core: { label: "Team RWBY", cast: 4 },
   wide: { label: "Main cast", cast: 12 },
-  deep: { label: "Top 30", cast: 30 },
+  deep: { label: "Top", cast: 0 }, // the public quiz pool's whole cast; size and label set in initQuiz
 };
 const OPTIONS = 4;
 
@@ -16,6 +30,8 @@ let source = null;
 
 export function initQuiz() {
   source = { cast: app.quiz.main, rows: app.quiz.rows, full: false };
+  LEVELS.deep.cast = app.quiz.main.length;
+  LEVELS.deep.label = `Top ${LEVELS.deep.cast}`;
   const box = $("#quiz");
   box.addEventListener("click", (e) => {
     const level = e.target.closest(".diff button");
@@ -31,7 +47,12 @@ export function initQuiz() {
 
 /** Private edition: ask about any line of the main cast, not just the public pool. */
 export function useFullScript(lines) {
-  const rows = lines.rows.filter((r) => r[4].split(" ").length >= 7 && r[4].length < 170);
+  // The same length rule as the public pool (pipeline/build/quiz.py QUIZ_WORDS), applied to every line.
+  const [fewest, most] = app.quiz.words;
+  const rows = lines.rows.filter((r) => {
+    const n = r[4].split(/\s+/).length;
+    return n >= fewest && n <= most;
+  });
   source = { cast: lines.main, rows, full: true };
 }
 
@@ -39,15 +60,6 @@ export function useFullScript(lines) {
 export function ensureQuestion() {
   if (!$("#quiz").innerHTML) ask();
 }
-
-const shuffle = (items) => {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 
 function ask() {
   if (!LEVELS[score.level]) score.level = "core";

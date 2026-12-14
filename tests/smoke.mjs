@@ -3,6 +3,8 @@
 // - no "null", "undefined" or "NaN" drawn as text, and no text in a system font (all fonts are self-hosted);
 // - character names reach WCAG AA contrast, and axe finds no serious or critical accessibility violation;
 // - the public edition has no play button, no search and no reachable full script; the private one has clips;
+// - every chart is drawn to scale: each mark's size or position matches the value it carries (data-value), for
+//   every character's Voices card and an opened pair (the network and the heatmap are not measured);
 // - phone interactions: the volume filter and lens change the board, the quiz answers, a tap shows a tooltip.
 // Public: dist/ (run publish first), served with its real _headers. Private: server.py on a free port.
 import { spawn } from "node:child_process";
@@ -101,6 +103,74 @@ function layoutFacts() {
   };
 }
 
+/**
+ * Charts drawn to scale: within one chart, every bar's length divided by its value is the same, and each dot sits
+ * in its own volume's column at a height that orders like its value. Returns what is off, in words.
+ */
+function chartFacts() {
+  const panel = document.querySelector("[role=tabpanel].on");
+  const off = [];
+  const value = (el) => Number.parseFloat(el.dataset.value.replace(/,/g, ""));
+  const box = (el) => el.getBoundingClientRect();
+  /** Bars of one chart: size ÷ value must agree to within `slack` px of the longest bar. */
+  const toScale = (name, marks, size, slack = 2) => {
+    const drawn = [...marks].filter((el) => el.checkVisibility() && value(el) > 0);
+    if (drawn.length < 2) return;
+    const longest = drawn.reduce((a, b) => (value(b) > value(a) ? b : a));
+    const perUnit = size(longest) / value(longest);
+    for (const el of drawn) {
+      const expected = perUnit * value(el);
+      if (Math.abs(size(el) - expected) > slack) {
+        off.push(
+          `${name}: a mark for ${value(el).toPrecision(3)} is ${size(el).toFixed(1)}px, ${expected.toFixed(1)}px to scale`,
+        );
+        return;
+      }
+    }
+  };
+  // Story 01: each column's segments share its height by their value.
+  for (const stack of panel.querySelectorAll(".share .stack"))
+    toScale("share of dialogue", stack.children, (el) => box(el).height, 2.5);
+  // Story 02: one scale for every row.
+  toScale("lead bars", panel.querySelectorAll(".lb"), (el) => box(el).width);
+  // Story 04: each column of pair bars on its own scale.
+  for (const col of panel.querySelectorAll(".two > div"))
+    toScale("pair bars", col.querySelectorAll(".prow2"), (el) => box(el.querySelector(".bar i")).width);
+  // Voices: share of each volume (2 px minimum height for empty volumes is skipped: value 0).
+  toScale("volume bars", panel.querySelectorAll(".volbars > div"), (el) => box(el).height);
+  // Voices: style dials. Every dot, marker and median sits at a position linear in its value.
+  for (const track of panel.querySelectorAll(".dial .track")) {
+    const marks = [...track.children].filter((el) => el.dataset.value);
+    const lo = marks.reduce((a, b) => (value(b) < value(a) ? b : a));
+    const hi = marks.reduce((a, b) => (value(b) > value(a) ? b : a));
+    const centre = (el) => box(el).left + box(el).width / 2;
+    const perUnit = (centre(hi) - centre(lo)) / (value(hi) - value(lo) || 1);
+    const bad = marks.find((el) => Math.abs(centre(el) - centre(lo) - perUnit * (value(el) - value(lo))) > 1.5);
+    if (bad) off.push(`style dial: the mark for ${value(bad).toPrecision(3)} is off its scale`);
+  }
+  toScale("distinctive words", panel.querySelectorAll(".sig > div"), (el) => box(el.querySelector("i")).width);
+  toScale("names they say", panel.querySelectorAll(".people .prow"), (el) => box(el.querySelector(".bar")).width);
+  toScale("me, us or you", panel.querySelectorAll(".ivy > div"), (el) => box(el).width, 3);
+  // Bonds: each pair's per-volume sparkline and the open pair's per-volume bars.
+  for (const mini of panel.querySelectorAll(".mini"))
+    toScale("board sparkline", mini.children, (el) => box(el).height, 1);
+  toScale("pair per volume", panel.querySelectorAll(".arc > div"), (el) => box(el).height, 2.5);
+  // Voices: positivity dots sit over their own volume label and order by value.
+  const labels = [...panel.querySelectorAll(".mood + .volx span")];
+  const dots = [...panel.querySelectorAll(".mdot")];
+  for (const dot of dots) {
+    const label = labels.find((l) => l.textContent === `V${dot.dataset.v}`);
+    const centre = (r) => r.left + r.width / 2;
+    if (!label || Math.abs(centre(box(dot)) - centre(box(label))) > 3)
+      off.push(`positivity: the Volume ${dot.dataset.v} dot is not over its label`);
+  }
+  const sorted = [...dots].sort((a, b) => value(b) - value(a));
+  for (let i = 1; i < sorted.length; i++)
+    if (value(sorted[i]) < value(sorted[i - 1]) && box(sorted[i]).top < box(sorted[i - 1]).top - 0.5)
+      off.push(`positivity: Volume ${sorted[i].dataset.v} is drawn above a higher value`);
+  return off;
+}
+
 async function axeViolations(page) {
   await page.evaluate(axeSource); // through the debugger, so the page's CSP (rightly) does not apply
   return page.evaluate(async () => {
@@ -127,6 +197,22 @@ async function checkView(page, edition, at, view) {
   if (edition === "public" && (layout.plays || layout.search)) fail(at, "clip button or search visible");
   if (edition === "private" && view === "voices" && !layout.plays) fail(at, "no clip buttons");
   for (const v of await axeViolations(page)) fail(at, `axe: ${v}`);
+  for (const what of await page.evaluate(chartFacts)) fail(at, what);
+}
+
+/** Every character's Voices card and an opened pair are drawn to scale too, not only the default view. */
+async function checkEveryChart(page, at) {
+  await page.goto(`${PUBLIC}/#voices`);
+  await page.waitForSelector("html[data-ready]");
+  const ids = await page.$$eval("#vPick .chip", (chips) => chips.map((c) => c.dataset.id));
+  for (const id of ids) {
+    await page.click(`#vPick .chip[data-id="${id}"]`);
+    for (const what of await page.evaluate(chartFacts)) fail(`${at} #voices ${id}`, what);
+  }
+  await page.goto(`${PUBLIC}/#bonds`);
+  await page.waitForSelector("html[data-ready]");
+  await page.click("#board li");
+  for (const what of await page.evaluate(chartFacts)) fail(`${at} #bonds pair`, what);
 }
 
 async function checkEdition(browser, edition, base, serve) {
@@ -142,6 +228,7 @@ async function checkEdition(browser, edition, base, serve) {
       await page.waitForTimeout(150);
       await checkView(page, edition, `${where} #${view}`, view);
     }
+    if (edition === "public" && width > 1000) await checkEveryChart(page, where);
     await page.close();
   }
 }
@@ -162,7 +249,7 @@ async function checkPhoneInteractions(browser) {
   if (!(await page.textContent("#boardH")).includes("Volume 9")) fail("bonds", "board heading ignores the volume");
   if ((await page.textContent("#board li small")) === before) fail("bonds", "board did not change with the volume");
   await page.tap('#bLens button[data-l="lift"]');
-  if (!(await page.textContent("#boardH")).includes("Tightest"))
+  if (!(await page.textContent("#boardH")).includes("Closer than chance"))
     fail("bonds", "affinity lens did not switch the board");
   await open("quiz");
   await page.tap(".opts button");

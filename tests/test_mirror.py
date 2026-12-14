@@ -10,7 +10,7 @@ spec.loader.exec_module(mirror)
 
 
 def test_allowlist_keeps_code_and_drops_the_script() -> None:
-    for name in ("pipeline/build.py", "web/js/main.js", "tests/test_build.py", "README.md", "LICENSE"):
+    for name in ("pipeline/build/voices.py", "web/js/main.js", "tests/test_build.py", "README.md", "LICENSE"):
         assert mirror.included(name), name
     for name in (
         "data/lines.json",

@@ -130,6 +130,8 @@ def main() -> None:
         print("mirror: public source copy already up to date")
         return
     subject = run("git", "log", "-1", "--format=%s").strip()
+    if traces().search(subject):  # the subject goes public too, and leaks() only scans files
+        sys.exit(f"mirror: refused, the commit subject holds private material: {subject}")
     name, email = AUTHOR[:-1].split(" <")
     ident = ("-c", f"user.name={name}", "-c", f"user.email={email}")
     run("git", *ident, "commit", "--quiet", f"--author={AUTHOR}", "-m", subject, cwd=OUT)

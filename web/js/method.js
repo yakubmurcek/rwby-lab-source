@@ -21,7 +21,7 @@ export function renderMethod() {
       "Alignment",
       `Each transcript line matched to the recognised words in order. ${pc(T.timed_pct, 1)} of lines get a time; the rest stay untimed rather than guessed.`,
     ],
-    ["Statistics", "Python computes every figure on this page from those lines. No number is typed by hand."],
+    ["Statistics", "Python computes every number on this page from those lines. Nothing is typed in by hand."],
   ];
   const measures = [
     [
@@ -30,7 +30,7 @@ export function renderMethod() {
     ],
     [
       "Distinctive words",
-      "Weighted log-odds ratio with an informative Dirichlet prior, each character against everyone else (Monroe, Colaresi & Quinn, 2008, “Fightin' Words”). Shown only above z = 1.96. The “×” is the plain rate ratio.",
+      `Weighted log-odds ratio with an informative Dirichlet prior, each character against everyone else (Monroe, Colaresi & Quinn, 2008, “Fightin' Words”). Shown only above z = ${voices.sig_z}. The “×” is the plain rate ratio.`,
     ],
     [
       "Style dials",
@@ -38,7 +38,7 @@ export function renderMethod() {
     ],
     [
       "Varied vocabulary",
-      "MATTR (moving-average type-token ratio, 250-word window; Covington & McFall, 2010), which unlike a plain type-token ratio does not punish characters for talking more.",
+      `MATTR (moving-average type-token ratio, ${voices.mattr[0]}-word window; Covington & McFall, 2010), which unlike a plain type-token ratio does not punish characters for talking more.`,
     ],
     [
       "Positive words",
@@ -49,18 +49,18 @@ export function renderMethod() {
       `Cosine similarity over the ${nf(T.vocab)} most common words (names removed), after subtracting the cast-wide average, so shared function words don't make everyone look alike.`,
     ],
     [
-      "Exchanges and affinity",
-      `An exchange is two consecutive lines by two different characters (of the ${T.main} with ${T.main_min}+ lines) in the same scene, under 40 s apart when both are timed: ${nf(bonds.exchanges)} in total. Affinity divides a pair's exchanges by the count expected if every exchange paired two of them picked by their share of lines. Shown for pairs with ${bonds.lift_n}+ exchanges and ${bonds.lift_exp}+ expected.`,
+      "Exchanges and closer than chance",
+      `An exchange is two consecutive lines by two different characters (of the ${T.main} with ${T.main_min}+ lines) in the same scene, under ${bonds.max_gap_s} s apart when both are timed: ${nf(bonds.exchanges)} in total. “Closer than chance” divides a pair's exchanges by the count you'd expect if every exchange paired two characters picked at random, weighted by how many lines each has. Say one character has a tenth of the lines and another a twentieth: by chance roughly 1 exchange in 100 would be those two, in either order, and 3× means three times that. Shown for pairs with ${bonds.lift_n}+ exchanges and ${bonds.lift_exp}+ expected.`,
     ],
   ];
   const limits = [
     "Transcripts are written by fans. Spelling of filler sounds, stutters and “…” varies by editor, so the Hesitates dial partly measures the transcriber.",
     "Who is speaking is only as good as the wiki's labels. The narrator and group lines (“Everyone”, “Crowd”) are left out; walk-on roles such as “Guard 1” count as speakers, and a few minor characters may be split across two names.",
     "An exchange is adjacency, not proof of a conversation: a line can follow another without answering it.",
-    `Speech recognition times ${pc(T.timed_pct, 1)} of lines. Action-heavy episodes match worst, but timing affects only the 40-second exchange limit here.`,
+    `Speech recognition times ${pc(T.timed_pct, 1)} of lines. Action-heavy episodes match worst, but timing affects only the ${bonds.max_gap_s}-second exchange limit here.`,
   ];
   $("#methodBody").innerHTML = `
-    <div class="sec-head"><h2 class="h2">How it's made</h2><p class="sub">From fan transcripts to every number on this page, and what the numbers can't tell you.</p></div>
+    <div class="sec-head"><h2 class="h2">How it's made</h2><p class="sub">How fan transcripts became every number on this page, and what the numbers can't tell you.</p></div>
     <ol class="pipe">${steps.map(([h, p], i) => `<li><span class="n">${i + 1}</span><div><b>${h}</b><p>${esc(p)}</p></div></li>`).join("")}</ol>
     <h3 class="h3">The measures</h3>
     <dl class="defs">${measures.map(([h, p]) => `<dt>${h}</dt><dd>${esc(p)}</dd>`).join("")}</dl>

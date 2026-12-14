@@ -3,18 +3,19 @@ name = "rwby-lab"
 version = "1.0.0"
 description = "A data study of every spoken line of RWBY Volumes 1-9: the pipeline that turns fan transcripts into the page's data."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = ["vaderSentiment==3.3.2"]
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "ruff==0.17.6", "pyright==1.1.414"]
+asr = ["faster-whisper"]  # only for pipeline/whisper_batch.py, where the episode audio is; not installed by default
 
 [tool.uv]
 package = false
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF"]
@@ -37,6 +38,6 @@ pythonpath = ["."]
 [tool.pyright]
 include = ["pipeline", "scripts", "tests", "server.py"]
 typeCheckingMode = "basic"
-pythonVersion = "3.12"
+pythonVersion = "3.13"
 venvPath = "."
 venv = ".venv"

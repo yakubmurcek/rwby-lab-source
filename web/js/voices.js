@@ -41,7 +41,8 @@ const DIALS = [
     key: "rich",
     label: "Varied vocabulary",
     fmt: (v) => `${pc(v)} distinct`,
-    help: "MATTR: the share of distinct words in a 250-word window, averaged over windows taken every 25 words.",
+    help: () =>
+      `MATTR: the share of distinct words in a ${app.voices.mattr[0]}-word window, averaged over windows taken every ${app.voices.mattr[1]} words.`,
   },
   {
     key: "mood",
@@ -141,12 +142,12 @@ function dial({ key, label, fmt, help }, v, other) {
   const left = (x) => 4 + (92 * (x - lo)) / (hi - lo || 1);
   const median = medians[key];
   const dot = (x) =>
-    `<i class="d" style="left:${left(x[key])}%" data-tip="<b>${esc(x.name)}</b><br>${fmt(x[key])}"></i>`;
+    `<i class="d" style="left:${left(x[key])}%" data-value="${x[key]}" data-tip="<b>${esc(x.name)}</b><br>${fmt(x[key])}"></i>`;
   const marker = (x, cls) =>
-    `<i class="me ${cls}" style="left:${left(x[key])}%;--c:${x.color}" data-tip="<b>${esc(x.name)}</b><br>${fmt(x[key])}"></i>`;
+    `<i class="me ${cls}" style="left:${left(x[key])}%;--c:${x.color}" data-value="${x[key]}" data-tip="<b>${esc(x.name)}</b><br>${fmt(x[key])}"></i>`;
   const versus = other ? ` <em style="--c:${other.color}" class="who">vs ${fmt(other[key])}</em>` : "";
-  return `<div class="dial"><div class="dl"><b data-tip="${esc(help)}">${label} <i class="q">?</i></b><span>${fmt(v[key])}${versus}</span></div>
-    <div class="track">${inPool.map(dot).join("")}<i class="med" style="left:${left(median)}%" data-tip="Median of the ${pool}: ${fmt(median)}"></i>${other ? marker(other, "o") : ""}${marker(v, "")}</div>
+  return `<div class="dial"><div class="dl"><b data-tip="${esc(typeof help === "function" ? help() : help)}">${label} <i class="q">?</i></b><span>${fmt(v[key])}${versus}</span></div>
+    <div class="track">${inPool.map(dot).join("")}<i class="med" style="left:${left(median)}%" data-value="${median}" data-tip="Median of the ${pool}: ${fmt(median)}"></i>${other ? marker(other, "o") : ""}${marker(v, "")}</div>
     <div class="dr"><span>${fmt(lo)}</span><span>median ${fmt(median)}</span><span>${fmt(hi)}</span></div></div>`;
 }
 
@@ -169,11 +170,11 @@ function wordsCard(v) {
   const top = maxOf(v.sig.map((s) => s.z));
   const word = (s) => {
     const rate = s.x ? `, ${s.x}× the rate of everyone else` : ", nobody else says it";
-    return `<div data-tip="<b>${esc(s.w)}</b>: ${s.n} times${rate}<br>z = ${s.z}"><b>${esc(s.w)}</b><i style="width:${(100 * s.z) / top}%;background:${v.color}"></i><small>${s.x ? `${s.x}×` : "only"}</small></div>`;
+    return `<div data-value="${s.z}" data-tip="<b>${esc(s.w)}</b>: ${s.n} times${rate}<br>z = ${s.z}"><b>${esc(s.w)}</b><i style="width:${(100 * s.z) / top}%;background:${v.color}"></i><small>${s.x ? `${s.x}×` : "only"}</small></div>`;
   };
   const words = v.sig.length
-    ? `<div class="sig">${v.sig.map(word).join("")}</div><p class="hint">Ranked by z-score, all above 1.96. Names and filler sounds left out.</p>`
-    : `<p class="hint">No word stands out (z above 1.96).</p>`;
+    ? `<div class="sig">${v.sig.map(word).join("")}</div><p class="hint">The longer the bar, the more clearly it's their word. The number is how many times more often they say it than everyone else. Names and filler sounds left out.</p>`
+    : `<p class="hint">No word stands out (z above ${app.voices.sig_z}).</p>`;
   const phrases = v.phrases.length
     ? `<h3 class="h4 mt">Phrases</h3><div class="phr">${v.phrases.map((p) => `<span>${esc(p)}</span>`).join("")}</div>`
     : "";
@@ -196,14 +197,14 @@ function peopleCard(v) {
     v.talks
       .map(
         ([id, n]) =>
-          `<div class="prow" style="--c:${color(id)}"><b class="who">${esc(shortName(id))}</b><div class="bar" style="width:${(100 * n) / most}%"></div><small>${n}</small></div>`,
+          `<div class="prow" style="--c:${color(id)}" data-value="${n}"><b class="who">${esc(shortName(id))}</b><div class="bar" style="width:${(100 * n) / most}%"></div><small>${n}</small></div>`,
       )
       .join("") || `<p class="hint">Rarely names anyone.</p>`;
   return `<div class="card"><h3 class="h4">Me, us or you?</h3>
     <div class="ivy">
-      <div style="flex:${v.i};background:${v.color};color:${inkOn(v.color)}" data-tip="I, me, my… ${nf(v.i)} times">I ${share(v.i)}%</div>
-      <div style="flex:${v.we};background:#d9cfa8" data-tip="we, us, our… ${nf(v.we)} times">we ${share(v.we)}%</div>
-      <div style="flex:${v.you};background:#8f889c" data-tip="you, your… ${nf(v.you)} times">you ${share(v.you)}%</div></div>
+      <div style="flex:${v.i};background:${v.color};color:${inkOn(v.color)}" data-value="${v.i}" data-tip="I, me, my… ${nf(v.i)} times">I ${share(v.i)}%</div>
+      <div style="flex:${v.we};background:#d9cfa8" data-value="${v.we}" data-tip="we, us, our… ${nf(v.we)} times">we ${share(v.we)}%</div>
+      <div style="flex:${v.you};background:#8f889c" data-value="${v.you}" data-tip="you, your… ${nf(v.you)} times">you ${share(v.you)}%</div></div>
     <div class="ivy-l"><span>about themself</span><span>about the group</span><span>to others</span></div>
     ${like}
     <h3 class="h4 mt">Names they say most</h3><div class="people">${names}</div></div>`;
@@ -215,7 +216,7 @@ function volumesCard(v) {
     0.0001,
   );
   const bar = (x) =>
-    `<div class="${x.lines ? "" : "zero"}" style="height:${Math.max(2, (100 * x.share) / top)}%" data-tip="<b>Volume ${x.v}</b><br>${x.lines} lines, ${pc(x.share, 1)} of the volume">${x.lines ? `<em>${pc(x.share, x.share < 0.1 ? 1 : 0)}</em>` : ""}</div>`;
+    `<div class="${x.lines ? "" : "zero"}" style="height:${Math.max(2, (100 * x.share) / top)}%" data-value="${x.share}" data-tip="<b>Volume ${x.v}</b><br>${x.lines} lines, ${pc(x.share, 1)} of the volume">${x.lines ? `<em>${pc(x.share, x.share < 0.1 ? 1 : 0)}</em>` : ""}</div>`;
   const moods = v.vols.filter((x) => x.mood != null);
   return `<div class="card wide"><h3 class="h4">Share of each volume's lines</h3>
     <div class="volbars" style="--c:${v.color}" role="img" aria-label="Bars: ${esc(v.name)}'s share of each volume's lines">${v.vols.map(bar).join("")}</div>
@@ -223,19 +224,19 @@ function volumesCard(v) {
     ${moods.length >= 2 ? moodChart(v) : ""}</div>`;
 }
 
-/** Word positivity per volume as a line, with the cast median for reference. */
+/**
+ * Word positivity per volume, drawn on the same nine columns as the volume bars above it, so each dot sits
+ * under its own volume. Dots and rules are HTML placed by percent; the connecting line is an SVG stretched
+ * over the same box (non-scaling stroke), so nothing can drift apart when the card changes width.
+ */
 function moodChart(v) {
-  const width = 600;
-  const height = 170;
-  const left = 128;
-  const right = 14;
-  const pad = 14;
+  const n = v.vols.length;
   const moods = v.vols.map((x) => x.mood).filter((m) => m != null);
   const median = app.voices.median.mood;
-  const lo = Math.min(0, median, ...moods) - 0.03;
-  const hi = Math.max(median, ...moods) + 0.03;
-  const X = (i) => left + ((width - left - right) * i) / (v.vols.length - 1);
-  const Y = (m) => pad + ((height - 2 * pad) * (hi - m)) / (hi - lo);
+  const lo = Math.min(0, median, ...moods) - 0.02;
+  const hi = Math.max(median, ...moods) + 0.02;
+  const X = (i) => (100 * (i + 0.5)) / n;
+  const Y = (m) => (100 * (hi - m)) / (hi - lo);
   let path = "";
   let penDown = false;
   v.vols.forEach((x, i) => {
@@ -246,28 +247,27 @@ function moodChart(v) {
     path += `${penDown ? "L" : "M"}${X(i)},${Y(x.mood)}`;
     penDown = true;
   });
-  const rule = (m, label, cls) =>
-    `<line x1="${left}" x2="${width - right}" y1="${Y(m)}" y2="${Y(m)}" class="${cls}"/><text x="${left - 8}" y="${Y(m)}" text-anchor="end" dominant-baseline="middle" class="ax">${label}</text>`;
-  const medianRule = Math.abs(Y(median) - Y(0)) > 14 ? rule(median, `median ${signed(median)}`, "avg") : "";
-  const points = v.vols
+  const rule = (m, cls) => `<div class="mrule ${cls}" style="top:${Y(m)}%"></div>`;
+  const dots = v.vols
     .map((x, i) =>
       x.mood == null
         ? ""
-        : `<circle cx="${X(i)}" cy="${Y(x.mood)}" r="6" fill="${v.color}" stroke="var(--panel)" stroke-width="2" data-tip="<b>Volume ${x.v}</b><br>${signed(x.mood)} over ${x.lines} lines"/>`,
+        : `<i class="mdot" style="left:${X(i)}%;top:${Y(x.mood)}%" data-v="${x.v}" data-value="${x.mood}" data-tip="<b>Volume ${x.v}</b><br>${signed(x.mood)} over ${x.lines} lines"></i>`,
     )
     .join("");
-  return `<h3 class="h4 mt">Positive words per volume <em>only volumes with ${app.voices.mood_min}+ lines</em></h3>
-  <svg class="mood" viewBox="0 0 ${width} ${height}" role="img" aria-label="Line chart: ${esc(v.name)}'s word positivity per volume">
-    ${rule(0, "neutral 0", "zero")}${medianRule}
-    <path d="${path}" fill="none" stroke="${v.color}" stroke-width="2"/>${points}
-  </svg>
-  <div class="volx moodx" style="padding-left:${(100 * left) / width}%;padding-right:${(100 * right) / width}%">${v.vols.map((x) => `<span>V${x.v}</span>`).join("")}</div>`;
+  return `<h3 class="h4 mt">Positive words per volume <em>only volumes where they have ${app.voices.mood_min}+ lines</em></h3>
+  <div class="mood" style="--c:${v.color}" role="img" aria-label="Line chart: ${esc(v.name)}'s word positivity per volume">
+    ${rule(0, "zero")}${rule(median, "avg")}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="${v.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${dots}
+  </div>
+  <div class="volx">${v.vols.map((x) => `<span>V${x.v}</span>`).join("")}</div>
+  <div class="mkey"><span><i class="avg"></i>cast median ${signed(median)}</span><span><i class="zero"></i>neutral 0</span></div>`;
 }
 
 function quotesCard(v) {
   const quote = (q) =>
     `<div class="quote"><div><p>${esc(q.text)}</p><small>${esc(episodeLabel(q.v, q.e))}</small></div>${playButton({ ep: `${q.v}-${q.e}`, i: q.i, t: q.t, tint: v.color })}</div>`;
-  return `<div class="card wide"><h3 class="h4">Their most distinctive lines <em>the lines richest in the words above</em></h3>
+  return `<div class="card wide"><h3 class="h4">Lines that sound most like them <em>the ones packed with their words from above</em></h3>
     ${v.quotes.map(quote).join("")}
     <div class="quote first"><div><p>${esc(v.first.text)}</p><small>First line · ${esc(episodeLabel(v.first.v, v.first.e))}</small></div></div></div>`;
 }

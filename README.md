@@ -87,9 +87,8 @@ The pre-commit hook formats and lints the staged files.
    the RWBY Wiki's `<episode>/Transcript` pages, which say who speaks
    each line (the episode files carry no subtitles).
 2. `pipeline/parse_wiki.py` → `data/lines.json`: one row per line, canonical speaker ids.
-3. Timestamps: word times from the episode audio with `pipeline/whisper_batch.py` (faster-whisper, CPU) or
-   `pipeline/soniox_batch.py` (paid API). The audio is not distributed, so this step only reruns where the
-   episodes are.
+3. Timestamps: word times from the episode audio with `pipeline/whisper_batch.py` (faster-whisper `base.en`, CPU;
+   `uv sync --group asr` installs it). The audio is not distributed, so this step only reruns where the episodes are.
 4. `npm run build-data`: `align.py` matches wiki lines to the recognised words, `python -m pipeline.build`
    writes `web/data/*.json`, `scripts/images.mjs` renders the link preview and touch icon from that data.
 
