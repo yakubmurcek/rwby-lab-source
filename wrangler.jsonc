@@ -1,0 +1,10 @@
+// Public edition of RWBY Lab on Cloudflare Workers static assets: only dist/ is published, which
+// scripts/publish.py builds without the full script or clips. Deploy: npm run deploy (runs the check first).
+{
+  "name": "rwby-lab",
+  "compatibility_date": "2026-11-27",
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "rwby.jakubmurcek.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

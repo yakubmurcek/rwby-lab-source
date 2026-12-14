@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "web/**",
+      "scripts/**",
+      "tests/**",
+      "public/**",
+      "*.json",
+      "*.jsonc",
+      "!web/data",
+      "!package-lock.json"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 15
+          }
+        }
+      },
+      "style": {
+        "useTemplate": "error",
+        "noParameterAssign": "error",
+        // Off: the stylesheet is grouped by component, and every flagged pair (e.g. ".legend i" after
+        // ".bars i:nth-child(2)") styles different components that never share an element.
+        "noDescendingSpecificity": "off"
+      }
+    }
+  },
+  "javascript": {
+    "globals": []
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}

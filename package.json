@@ -1,0 +1,38 @@
+{
+  "name": "rwby-lab",
+  "description": "Every spoken line of RWBY Volumes 1-9, measured: who talks, how they talk, who talks to whom.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "uv run python server.py",
+    "build-data": "uv run python pipeline/align.py \"${RWBY_ASR_DIR:?set RWBY_ASR_DIR, see .env.example}\" && uv run python -m pipeline.build && npm run images",
+    "images": "node scripts/images.mjs",
+    "publish": "uv run python scripts/publish.py",
+    "lint": "biome ci . && uv run ruff format --check . && uv run ruff check . && uv run pyright",
+    "dupes": "jscpd --threshold 3 --min-lines 6 --silent web/js scripts tests",
+    "deadcode": "jscpd --dead-code --exit-code 1 --ignore '**/prerender.mjs' web/js scripts tests pipeline server.py",
+    "test": "uv run pytest && npm run publish && node tests/smoke.mjs",
+    "check": "npm run lint && npm run dupes && npm run deadcode && npm run test",
+    "deploy": "scripts/deploy.sh",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,mjs,json,jsonc,css,html}": "biome check --write --no-errors-on-unmatched",
+    "*.py": [
+      "uv run ruff format",
+      "uv run ruff check --fix"
+    ]
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "axe-core": "4.14.1",
+    "husky": "9.1.7",
+    "jscpd": "5.4.3",
+    "lint-staged": "17.6.3",
+    "playwright-core": "1.65.2",
+    "wrangler": "4.169.1"
+  }
+}

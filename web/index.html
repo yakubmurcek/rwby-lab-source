@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RWBY Lab · every spoken line of RWBY, measured</title>
+<meta name="description" content="A data study of RWBY Volumes 1–9 built from every spoken line: who carries the story, how each character talks, and who talks to whom. Charts, method and sources.">
+<meta name="author" content="Jakub Murcek">
+<meta name="theme-color" content="#0c0b0e">
+<link rel="canonical" href="https://rwby.jakubmurcek.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RWBY Lab">
+<meta property="og:title" content="RWBY Lab · every spoken line of RWBY, measured">
+<meta property="og:description" content="Who carries the story, how each character talks, and who talks to whom, from every spoken line of RWBY Volumes 1–9.">
+<meta property="og:url" content="https://rwby.jakubmurcek.com/">
+<meta property="og:image" content="https://rwby.jakubmurcek.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RWBY Lab: Team RWBY's share of the lines, volume by volume">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RWBY Lab · every spoken line of RWBY, measured">
+<meta name="twitter:description" content="Who carries the story, how each character talks, and who talks to whom, from every spoken line of RWBY Volumes 1–9.">
+<meta name="twitter:image" content="https://rwby.jakubmurcek.com/og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/lib.js">
+<link rel="modulepreload" href="js/story.js">
+<script type="module" src="js/main.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "RWBY Lab: every spoken line of RWBY, measured",
+  "description": "Speaker-labelled dialogue statistics for RWBY Volumes 1–9: share of lines by side and volume, distinctive words and style per character, and who speaks after whom.",
+  "url": "https://rwby.jakubmurcek.com/",
+  "creator": { "@type": "Person", "name": "Jakub Murcek", "url": "https://jakubmurcek.com" },
+  "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "isBasedOn": "https://rwby.fandom.com/wiki/Category:Transcripts",
+  "inLanguage": "en",
+  "keywords": ["RWBY", "dialogue analysis", "text statistics", "data visualization"]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#story"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>RWBY Lab</b><small>every line, Volumes 1–9</small></a>
+    <nav class="tabs" id="tabs" aria-label="Views"><div class="tablist" role="tablist">
+      <button type="button" role="tab" id="tab-story" data-tab="story" aria-controls="story" aria-selected="true">Story</button>
+      <button type="button" role="tab" id="tab-voices" data-tab="voices" aria-controls="voices" aria-selected="false" tabindex="-1">Voices</button>
+      <button type="button" role="tab" id="tab-bonds" data-tab="bonds" aria-controls="bonds" aria-selected="false" tabindex="-1">Bonds</button>
+      <button type="button" role="tab" id="tab-quiz" data-tab="quiz" aria-controls="quiz-view" aria-selected="false" tabindex="-1">Quiz</button>
+      <button type="button" role="tab" id="tab-method" data-tab="method" aria-controls="method" aria-selected="false" tabindex="-1">Method</button>
+    </div></nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="story" class="tab on" role="tabpanel" aria-labelledby="tab-story">
+    <div class="hero">
+      <p class="kicker">A data study of a web series</p>
+      <h1>Every spoken line of <span class="rwby"><i>R</i><i>W</i><i>B</i><i>Y</i></span>, measured.</h1>
+      <p class="lede" id="lede"></p>
+      <div class="stats" id="heroStats"></div>
+    </div>
+    <article class="finding" id="fShare"></article>
+    <article class="finding" id="fLead"></article>
+    <article class="finding" id="fHeat"></article>
+    <article class="finding" id="fPairs"></article>
+    <noscript><p class="err">The charts on this page are drawn with JavaScript. Turn it on to explore them.</p></noscript>
+  </section>
+
+  <section id="voices" class="tab" role="tabpanel" aria-labelledby="tab-voices">
+    <h2 class="sr">Voices: how each character talks</h2>
+    <div class="pick" id="vPick" role="listbox" aria-label="Character"></div>
+    <div id="vCard"></div>
+  </section>
+
+  <section id="bonds" class="tab" role="tabpanel" aria-labelledby="tab-bonds">
+    <div class="sec-head">
+      <h2 class="h2">Who talks to whom</h2>
+      <p class="sub" id="bondsSub"></p>
+    </div>
+    <div class="controls">
+      <fieldset class="seg" id="bLens">
+        <legend class="sr">Measure</legend>
+        <button type="button" data-l="n" class="on" aria-pressed="true">Exchanges</button><button type="button" data-l="lift" aria-pressed="false">Affinity</button>
+      </fieldset>
+      <fieldset class="vols" id="bVols"><legend class="sr">Volume</legend></fieldset>
+    </div>
+    <div class="webwrap"><svg id="web" viewBox="0 0 600 600" role="img" aria-label="Network: who speaks right after whom"></svg></div>
+    <p class="hint" id="webHint"></p>
+    <div id="bDetail"></div>
+    <h3 class="h3" id="boardH">Most exchanges</h3>
+    <ol class="board" id="board"></ol>
+  </section>
+
+  <section id="quiz-view" class="tab" role="tabpanel" aria-labelledby="tab-quiz">
+    <h2 class="sr">Quiz: who said it?</h2>
+    <div id="quiz"></div>
+  </section>
+
+  <section id="method" class="tab" role="tabpanel" aria-labelledby="tab-method"><div id="methodBody"></div></section>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<footer id="foot">
+  <p>Fan-made and unofficial; not affiliated with or endorsed by the show's creators or rights holders. No artwork, video or audio from the show is used.
+  Dialogue and speaker labels come from the <a href="https://rwby.fandom.com/wiki/Category:Transcripts">RWBY Wiki transcripts</a> (CC BY-SA 3.0); the derived data on this page is shared under the same licence.</p>
+  <p class="by">Built by <a href="https://jakubmurcek.com">Jakub Murcek</a> · <a href="https://github.com/yakubmurcek/rwby-lab-source">Source code</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# dependencies and tool caches
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.wrangler/
+
+# build output and test scratch
+dist/
+.clips-test/
+
+# local settings
+.env
+CLAUDE.local.md
+.DS_Store
+
+# public source copy export (scripts/mirror.py)
+.mirror/

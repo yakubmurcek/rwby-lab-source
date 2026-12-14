@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rwby.jakubmurcek.com/sitemap.xml
