@@ -27,7 +27,7 @@ def test_allowlist_keeps_code_and_drops_the_script() -> None:
 
 def test_traces_catch_machine_paths_and_the_committer_email() -> None:
     pattern = mirror.traces()
-    email = mirror.run("git", "config", "user.email").strip()
+    email = mirror.committer_email()
     # Joined at run time, so this file does not trip the guard when it ships in the copy.
     samples = [
         "/" + "root/work",

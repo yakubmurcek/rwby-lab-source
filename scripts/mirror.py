@@ -84,8 +84,14 @@ def export(tree: Path) -> None:
         shutil.copy2(DIST / "data" / name, tree / "web/data" / name)
 
 
+def committer_email() -> str:
+    """The git email of whoever runs the export; empty where none is set (CI)."""
+    result = subprocess.run(["git", "config", "user.email"], cwd=ROOT, check=False, capture_output=True, text=True)
+    return result.stdout.strip()
+
+
 def traces() -> re.Pattern[str]:
-    email = run("git", "config", "user.email").strip()
+    email = committer_email()
     personal = [re.escape(email), re.escape(email.split("@")[0])] if email else []
     return re.compile("|".join([GENERIC_TRACES, *personal]), re.IGNORECASE)
 
@@ -109,6 +115,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--push", action="store_true", help="commit and push to the public repo")
     push = parser.parse_args().push
+    if not committer_email():
+        sys.exit("mirror: refused, set git user.email: the leak guard looks for it in the export")
     run("uv", "run", "python", "scripts/publish.py")  # dist/ is the yardstick for what may be quoted
     if OUT.exists():
         shutil.rmtree(OUT)
