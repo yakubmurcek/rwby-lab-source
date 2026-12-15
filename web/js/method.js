@@ -19,7 +19,7 @@ export function renderMethod() {
     ],
     [
       "Alignment",
-      `Each transcript line matched to the recognised words in order. ${pc(T.timed_pct, 1)} of lines get a time; the rest stay untimed rather than guessed.`,
+      `Each transcript line matched to the recognised words in order. ${pc(T.timed_pct, 1)} of lines get a time: most are matched directly, a line between two close matches gets a time in between, and the rest stay untimed.`,
     ],
     ["Statistics", "Python computes every number on this page from those lines. Nothing is typed in by hand."],
   ];

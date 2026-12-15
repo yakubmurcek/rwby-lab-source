@@ -2,7 +2,7 @@
 
 <img src="web/icon.svg" width="72" alt="">
 
-# RWBY Lab
+# RWBY Voice Lab
 
 **Every spoken line of RWBY, measured.**
 
@@ -37,7 +37,7 @@ them into **11,250 lines**, timed them against the episodes with speech recognit
   In Volume 9, cut off in the Ever After, the four of them are back to 49%.
 - **Ruby has the most lines in 6 of 9 volumes.** Jaune out-talks her in Volume 4, Ironwood in Volume 7, and she ties
   Raven in Volume 5.
-- **Ruby and Weiss talk to each other the most** (332 exchanges). But the closest pair is **Emerald and Mercury**:
+- **Ruby and Weiss talk to each other the most** (332 exchanges, where one answers the other). But the closest pair is **Emerald and Mercury**:
   they answer each other 31.5× more often than chance would predict from how much each of them talks.
 - **Pyrrha's row in the episode grid ends in Volume 4, Episode 2,** with the training recording Jaune keeps playing.
 
@@ -84,8 +84,8 @@ flowchart LR
 2. **Lines.** `pipeline/parse_wiki.py` turns the wiki markup into one row per spoken line, and gives every
    character one id ("Ruby", "Ruby Rose" and a linked label are the same person).
 3. **Timing.** `pipeline/whisper_batch.py` runs speech recognition over the episode audio, and
-   `pipeline/align.py` matches each transcript line to the recognised words. 90% of lines get a start time; the
-   rest stay untimed rather than guessed.
+   `pipeline/align.py` matches each transcript line to the recognised words. 90% of lines get a start time: most
+   are matched directly, a line between two close matches gets a time in between, and the rest stay untimed.
 4. **Numbers.** `pipeline/build/` computes every figure the page shows, one module per data file
    (`voices`, `bonds`, `story`, `quiz`). Nothing on the page is typed in by hand, and a test fails if it is.
 5. **Pages.** Plain JavaScript modules draw the charts as HTML, CSS and SVG. No framework, no build step.
@@ -137,13 +137,18 @@ npm run dev           # private edition on :4870 (clips need ffmpeg and the epis
 npm run deploy        # check, upload to Cloudflare, verify the live headers
 ```
 
-To rebuild the data from scratch: fetch and parse the transcripts (steps 1 and 2 above), make the word timestamps
-where the episode audio is (`uv sync --group asr`, then `pipeline/whisper_batch.py`), and run `npm run build-data`.
+To rebuild the data from scratch:
+
+1. `uv run python pipeline/fetch_wiki.py episodes.tsv`, where `episodes.tsv` lists each episode as volume, episode,
+   title and wiki page name, tab-separated (the format is in the script's docstring), then `uv run python pipeline/parse_wiki.py`.
+2. Where the episode audio is, as one `<volume>-<episode>.m4a` per episode: `uv sync --group asr`, then
+   `uv run python pipeline/whisper_batch.py AUDIO_DIR ASR_DIR`.
+3. `RWBY_ASR_DIR=ASR_DIR npm run build-data`.
 
 ## About this repository
 
 This is the public copy of the code
-([github.com/yakubmurcek/rwby-lab-source](https://github.com/yakubmurcek/rwby-lab-source)). It has all the code and
+([github.com/yakubmurcek/rwby-voice-lab](https://github.com/yakubmurcek/rwby-voice-lab)). It has all the code and
 the page data exactly as the live site serves it, but **not the dialogue itself**: the script belongs to the show's
 rights holder, so the site and this repository quote only about 5% of lines, as examples.
 

@@ -1,5 +1,5 @@
 [project]
-name = "rwby-lab"
+name = "rwby-voice-lab"
 version = "1.0.0"
 description = "A data study of every spoken line of RWBY Volumes 1-9: the pipeline that turns fan transcripts into the page's data."
 readme = "README.md"

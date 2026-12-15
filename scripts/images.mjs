@@ -4,6 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GROUP_COLOR, GROUP_ORDER, pc } from "../web/js/lib.js";
 import { launch } from "./browser.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -11,16 +12,7 @@ const web = join(root, "web");
 const story = JSON.parse(await readFile(join(web, "data/story.json"), "utf8"));
 const font = async (file) => `data:font/woff2;base64,${(await readFile(join(web, "assets", file))).toString("base64")}`;
 
-// Same colours and order as GROUP_COLOR / GROUP_ORDER in web/js/lib.js.
-const GROUPS = [
-  ["rwby", "#eb6263"],
-  ["atlas", "#338ced"],
-  ["jnpr", "#d28e05"],
-  ["salem", "#9887ef"],
-  ["oz", "#0aac23"],
-  ["other", "#4a4553"],
-];
-const pc = (x) => `${Math.round(100 * x)}%`;
+const GROUPS = GROUP_ORDER.map((g) => [g, GROUP_COLOR[g]]);
 
 async function previewHTML() {
   const { facts: F, totals: T, vols } = story;
@@ -43,7 +35,7 @@ p{font-size:30px;line-height:1.15;color:#c9c3d3;margin:0;font-weight:600}
 .c{display:flex;flex-direction:column}.s{flex:1;display:flex;flex-direction:column-reverse;gap:3px}
 .s i{display:flex;align-items:center;justify-content:center;border-radius:3px;font-style:normal;font-size:20px;color:#1a0b0d;font-weight:700}
 .c b{text-align:center;margin-top:8px;font-size:22px}
-</style></head><body><div><div class="k">RWBY Lab</div>
+</style></head><body><div><div class="k">RWBY Voice Lab</div>
 <h1>Every spoken line of <span>R</span><span>W</span><span>B</span><span>Y</span>, measured.</h1>
 <p>Team RWBY speak ${pc(F.rwby_first)} of Volume 1.<br>By Volume ${F.rwby_low_v}, ${pc(F.rwby_low)}.</p>
 <div class="f">${T.lines.toLocaleString("en-US")} lines · ${T.episodes} episodes · share of lines by side, per volume</div></div>

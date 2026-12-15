@@ -1,4 +1,4 @@
-// Public edition of RWBY Lab on Cloudflare Workers static assets: only dist/ is published, which
+// Public edition of RWBY Voice Lab on Cloudflare Workers static assets: only dist/ is published, which
 // scripts/publish.py builds without the full script or clips. Deploy: npm run deploy (runs the check first).
 {
   "name": "rwby-lab",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the public source copy (github.com/yakubmurcek/rwby-lab-source): the code, without the show itself.
+"""Export the public source copy (github.com/yakubmurcek/rwby-voice-lab): the code, without the show itself.
 
 The author's working repository stays private because its files and history hold the full script (data/), its
 timestamps and the untrimmed page data. The public copy is a fresh history built from an allowlist, so a new
@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST, OUT = ROOT / "dist", ROOT / ".mirror"
-REMOTE = "https://github.com/yakubmurcek/rwby-lab-source.git"
+REMOTE = "https://github.com/yakubmurcek/rwby-voice-lab.git"
 AUTHOR = "Jakub Murcek <22400595+yakubmurcek@users.noreply.github.com>"
 INCLUDE = (
     ".editorconfig",

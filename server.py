@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RWBY Lab server for the private (tailnet) edition.
+"""RWBY Voice Lab server for the private (tailnet) edition.
 
 Serves the page in web/, answers /edition.json so the page turns on clips and full-line search, and /clip, which
 cuts a short H.264 clip out of an episode so any phone browser can play it (the archive is HEVC in MKV, which Safari
@@ -194,8 +194,8 @@ class Handler(SimpleHTTPRequestHandler):
             f.seek(start)
             self.wfile.write(f.read(end - start + 1))
 
-    def log_message(self, format, *args):
-        pass  # quiet: systemd's journal only needs startup and errors
+    def log_request(self, code="-", size="-"):
+        pass  # quiet: systemd's journal only needs startup and errors (send_error still logs through log_message)
 
 
 def main() -> None:
@@ -204,7 +204,7 @@ def main() -> None:
     Handler.times = line_times(ROOT / "web/data/lines.json")
     port = int(os.environ.get("PORT", "4870"))
     host = os.environ.get("HOST", "127.0.0.1")
-    print(f"RWBY Lab on http://{host}:{port} ({len(Handler.episodes)} episodes)", flush=True)
+    print(f"RWBY Voice Lab on http://{host}:{port} ({len(Handler.episodes)} episodes)", flush=True)
     ThreadingHTTPServer((host, port), Handler).serve_forever()
 
 

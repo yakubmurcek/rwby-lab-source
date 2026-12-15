@@ -164,3 +164,32 @@ def test_exchanges_recounted_from_the_lines(lines, story, bonds):
                     pairs[tuple(sorted((x, y)))] += 1
     assert total == bonds["exchanges"]
     assert all(pairs[(p["a"], p["b"])] == p["n"] for p in bonds["pairs"])
+
+
+def test_readme_numbers_match_the_data(story):
+    """The README quotes the headline facts by hand, so each one is checked against the built data here."""
+    readme = (ROOT / "README.md").read_text().replace("**", "")
+    readme = re.sub(r"\s+", " ", readme)
+    t, f = story["totals"], story["facts"]
+
+    def pc(x: float) -> str:
+        return f"{round(100 * x)}%"
+
+    (tie_v, tie_who), *_ = f["ruby_ties"]
+    expected = [
+        f"all {t['episodes']} episodes",
+        f"into {t['lines']:,} lines",
+        f"{t['lines']:,} lines,<br>one id per speaker",
+        f"speak {pc(f['rwby_first'])} of Volume 1, but only {pc(f['rwby_low'])} of Volume {f['rwby_low_v']}",
+        f"back to {pc(f['rwby_last'])}",
+        f"most lines in {f['ruby_leads']} of {t['volumes']} volumes",
+        f"ties {tie_who.split()[0]} in Volume {tie_v}",
+        f"({f['top_pair'][2]} exchanges,",
+        f"{f['top_aff'][2]:.1f}\u00d7 more often",
+        f"{pc(t['timed_pct'])} of lines get a start time",
+        f"all {t['main']} characters with {t['main_min']}+ lines",
+    ]
+    (first_v, *_), (second_v, *_) = f["not_ruby"]
+    expected += [f"out-talks her in Volume {first_v}", f"in Volume {second_v}, and she ties"]
+    missing = [phrase for phrase in expected if phrase not in readme]
+    assert not missing, f"README.md no longer matches the data: {missing}"

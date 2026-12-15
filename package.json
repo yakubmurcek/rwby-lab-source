@@ -1,5 +1,5 @@
 {
-  "name": "rwby-lab",
+  "name": "rwby-voice-lab",
   "description": "Every spoken line of RWBY Volumes 1-9, measured: who talks, how they talk, who talks to whom.",
   "private": true,
   "type": "module",
@@ -10,6 +10,7 @@
     "dev": "uv run python server.py",
     "build-data": "uv run python pipeline/align.py \"${RWBY_ASR_DIR:?set RWBY_ASR_DIR, see .env.example}\" && uv run python -m pipeline.build && npm run images",
     "images": "node scripts/images.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "publish": "uv run python scripts/publish.py",
     "lint": "biome ci . && uv run ruff format --check . && uv run ruff check . && uv run pyright",
     "dupes": "jscpd --threshold 3 --min-lines 6 --silent web/js scripts tests",

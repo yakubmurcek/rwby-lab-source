@@ -1,5 +1,5 @@
 /**
- * RWBY Lab: Story, Voices, Bonds, Quiz and Method. Every number comes from data/*.json, written by
+ * RWBY Voice Lab: Story, Voices, Bonds, Quiz and Method. Every number comes from data/*.json, written by
  * pipeline/build/. This module loads the data, then hands it to one module per view.
  */
 import { initBonds } from "./bonds.js";
