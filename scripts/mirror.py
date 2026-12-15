@@ -5,7 +5,8 @@ The author's working repository stays private because its files and history hold
 timestamps and the untrimmed page data. The public copy is a fresh history built from an allowlist, so a new
 private file stays out unless it is added to INCLUDE on purpose:
 
-- code, config, tests, docs and LICENSE from the last commit (`git archive HEAD`, so uncommitted edits never ship);
+- code, config, tests, docs (with the README screenshots) and LICENSE from the last commit (`git archive HEAD`,
+  so uncommitted edits never ship);
 - web/data/*.json as the public site ships them (dist/data, trimmed by publish.py), never web/data/lines.json;
 - no data/ folder, no CLAUDE.md (notes for the author's own setup), no CI or git hooks (they need data/).
 
@@ -38,6 +39,7 @@ INCLUDE = (
     ".python-version",
     "LICENSE",
     "README.md",
+    "docs/",
     "biome.jsonc",
     "package.json",
     "package-lock.json",
