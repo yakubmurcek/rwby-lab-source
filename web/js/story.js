@@ -8,6 +8,7 @@ import {
   esc,
   GROUP_COLOR,
   GROUP_ORDER,
+  inkOn,
   nameTag,
   nf,
   pc,
@@ -40,7 +41,7 @@ function shareFinding() {
   const segment = (row, g) => {
     const x = row.share[g];
     if (!x) return "";
-    const label = g === "rwby" && x > 0.12 ? `<em>${pc(x)}</em>` : "";
+    const label = g === "rwby" && x > 0.12 ? `<em style="color:${inkOn(GROUP_COLOR.rwby)}">${pc(x)}</em>` : "";
     const tip = `<b>Volume ${row.v} · ${esc(groupName[g])}</b><br>${pc(x, 1)} of ${nf(row.lines)} lines`;
     return `<i style="flex:${x};background:${GROUP_COLOR[g]}" data-value="${x}" data-tip="${tip}">${label}</i>`;
   };

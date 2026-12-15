@@ -39,14 +39,18 @@ export async function getJSON(url) {
   return res.json();
 }
 
-/** Side colours for the share chart, checked for colour-blind separation on the dark panel; stack order. */
+/**
+ * Side colours for the share chart: the show's own colours (Ruby's red, Atlas ice blue, JNPR gold, Salem plum,
+ * Ozpin green), toned down. Every pair stays apart under protanopia, deuteranopia and tritanopia (CIELAB distance
+ * >= 17 after a Machado 2009 simulation). Everyone else is a soft stripe, not a colour, so it reads as "the rest".
+ */
 export const GROUP_COLOR = {
-  rwby: "#eb6263",
-  atlas: "#338ced",
-  jnpr: "#d28e05",
-  salem: "#9887ef",
-  oz: "#0aac23",
-  other: "#4a4553",
+  rwby: "#bf4555",
+  atlas: "#9fc1d9",
+  jnpr: "#cf9f58",
+  salem: "#a05882",
+  oz: "#5fa481",
+  other: "repeating-linear-gradient(135deg, #ffffff1f 0 3px, #ffffff0a 3px 9px)",
 };
 export const GROUP_ORDER = ["rwby", "atlas", "jnpr", "salem", "oz", "other"];
 const NEUTRAL = "#9a9284";

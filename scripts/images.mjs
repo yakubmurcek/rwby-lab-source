@@ -4,7 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GROUP_COLOR, GROUP_ORDER, pc } from "../web/js/lib.js";
+import { GROUP_COLOR, GROUP_ORDER, inkOn, pc } from "../web/js/lib.js";
 import { launch } from "./browser.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,7 +33,7 @@ p{font-size:30px;line-height:1.15;color:#c9c3d3;margin:0;font-weight:600}
 .f{position:absolute;bottom:52px;left:60px;font-size:22px;color:#938ca0;font-weight:600;letter-spacing:.5px}
 .ch{display:grid;grid-template-columns:repeat(${vols.length},1fr);gap:8px;height:470px;align-self:center}
 .c{display:flex;flex-direction:column}.s{flex:1;display:flex;flex-direction:column-reverse;gap:3px}
-.s i{display:flex;align-items:center;justify-content:center;border-radius:3px;font-style:normal;font-size:20px;color:#1a0b0d;font-weight:700}
+.s i{display:flex;align-items:center;justify-content:center;border-radius:3px;font-style:normal;font-size:20px;color:${inkOn(GROUP_COLOR.rwby)};font-weight:700}
 .c b{text-align:center;margin-top:8px;font-size:22px}
 </style></head><body><div><div class="k">RWBY Voice Lab</div>
 <h1>Every spoken line of <span>R</span><span>W</span><span>B</span><span>Y</span>, measured.</h1>
