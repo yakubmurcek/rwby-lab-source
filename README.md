@@ -117,9 +117,6 @@ One command, `npm run check`, runs everything, the same on my machine (git hook)
 - Both editions, all five views, on phone and desktop in real Chrome: axe-core accessibility, contrast, fonts, no
   sideways scroll, no "undefined" on screen, phone taps.
 
-Lighthouse on the live site, 2026-12-01 (mobile / desktop): performance 93–96 / 99; accessibility, best practices
-and SEO 100.
-
 ## Run it
 
 > [!NOTE]
